@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: acme-demo-api
+  namespace: production
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  tls:
+    - hosts:
+        - testprama.github.io
+      secretName: acme-portal-tls
+  rules:
+    - host: testprama.github.io
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: acme-demo-api
+                port:
+                  number: 8080
+          - path: /auth/.well-known/jwks.json
+            pathType: Exact
+            backend:
+              service:
+                name: acme-demo-api
+                port:
+                  number: 8080
